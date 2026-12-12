@@ -177,9 +177,16 @@ import {
 } from 'frappe-ui'
 import { onMounted, ref, computed, provide, nextTick } from 'vue'
 import { useRoute } from 'vue-router'
+import { calendarScope, loadCalendarScope } from '@/composables/calendarScope'
 
 const { user } = sessionStore()
 const { $dialog } = globalStore()
+
+loadCalendarScope().then(() => {
+  if (currentUser.value !== user) return
+  events.update({ orFilters: buildEventOrFilters() })
+  events.reload()
+})
 const { settings } = getSettings()
 const { users, getUser } = usersStore()
 const route = useRoute()
@@ -220,6 +227,16 @@ function buildEventFilters(range) {
 }
 
 function buildEventOrFilters() {
+  if (currentUser.value === user) {
+    const scope = calendarScope.value
+    if (scope.see_all) return []
+    if (scope.people?.length > 1) {
+      return [
+        ['owner', 'in', scope.people],
+        ['Event Participants', 'email', 'in', scope.people],
+      ]
+    }
+  }
   return [
     ['owner', '=', currentUser.value],
     ['Event Participants', 'email', '=', currentUser.value],

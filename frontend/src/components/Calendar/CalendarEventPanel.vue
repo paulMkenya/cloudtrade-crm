@@ -609,6 +609,7 @@ import {
 } from 'frappe-ui'
 import { ref, computed, watch, h, inject } from 'vue'
 import { useRouter } from 'vue-router'
+import { canManageMeetingOf } from '@/composables/calendarScope'
 
 const props = defineProps({
   mode: { type: String, default: 'details' },
@@ -639,7 +640,9 @@ const events = inject('events')
 
 const _event = ref({})
 
-const readonly = computed(() => _event.value?.owner?.value !== user)
+const readonly = computed(
+  () => !canManageMeetingOf(_event.value?.owner?.value, user),
+)
 
 const peoples = computed({
   get() {
