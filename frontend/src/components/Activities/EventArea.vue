@@ -65,7 +65,16 @@
                   startEndTime(event.starts_on, event.ends_on, event.all_day)
                 }}
               </div>
-              <div>{{ startDate(event.starts_on) }}</div>
+              <div class="flex items-center gap-2">
+                <Button
+                  v-if="meetingLink(event)"
+                  size="sm"
+                  variant="solid"
+                  :label="__('Join')"
+                  @click.stop="openMeeting(meetingLink(event))"
+                />
+                <div>{{ startDate(event.starts_on) }}</div>
+              </div>
             </div>
           </div>
         </div>
@@ -86,9 +95,18 @@
 import EmptyState from '@/components/ListViews/EmptyState.vue'
 import CalendarIcon from '@/components/Icons/CalendarIcon.vue'
 import MultipleAvatar from '@/components/MultipleAvatar.vue'
-import { useEvent, showEventModal, activeEvent } from '@/composables/event'
+import {
+  useEvent,
+  showEventModal,
+  activeEvent,
+  meetingLink,
+} from '@/composables/event'
 import { formatDate, timeAgo } from '@/utils'
-import { Tooltip, Avatar } from 'frappe-ui'
+import { Tooltip, Avatar, Button } from 'frappe-ui'
+
+function openMeeting(link) {
+  window.open(link, '_blank', 'noopener')
+}
 
 const props = defineProps({
   doctype: { type: String, default: '' },

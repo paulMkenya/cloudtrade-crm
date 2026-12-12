@@ -40,6 +40,7 @@ export function useEvent({
       'all_day',
       'event_type',
       'location',
+      'google_meet_link',
       'color',
       'attending',
       'owner',
@@ -252,6 +253,13 @@ export function validateTimeRange({ fromDate, fromTime, toTime, isFullDay }) {
   return { valid: true, error: null }
 }
 
+// The link to join a meeting: the Google Meet link, else a location that is a web address.
+export function meetingLink(doc) {
+  if (!doc) return null
+  const link = doc.google_meet_link || doc.location || ''
+  return /^https?:\/\//i.test(link.trim()) ? link.trim() : null
+}
+
 export function parseEventDoc(doc) {
   if (!doc) return {}
   const { getUser } = usersStore()
@@ -268,6 +276,7 @@ export function parseEventDoc(doc) {
     isFullDay: doc.all_day,
     eventType: doc.event_type,
     location: doc.location || '',
+    meetLink: meetingLink(doc),
     color: doc.color,
     attending: doc.attending,
     referenceDoctype: doc.reference_doctype,

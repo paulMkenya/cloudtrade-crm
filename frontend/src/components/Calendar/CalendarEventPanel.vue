@@ -75,6 +75,26 @@
           <div>{{ __(_event.location) }}</div>
         </div>
       </div>
+      <div v-if="_event.meetLink" class="px-4.5 py-2">
+        <div class="flex items-center gap-3 text-ink-gray-7">
+          <LucideVideo class="size-4 shrink-0" />
+          <a
+            :href="_event.meetLink"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="truncate text-ink-gray-6 hover:underline"
+            :title="_event.meetLink"
+          >
+            {{ _event.meetLink.replace(/^https?:\/\//, '') }}
+          </a>
+          <Button
+            class="ml-auto shrink-0"
+            variant="solid"
+            :label="__('Join')"
+            @click="openMeeting(_event.meetLink)"
+          />
+        </div>
+      </div>
       <div v-if="_event.eventType" class="px-4.5 py-2">
         <div class="flex gap-3 text-ink-gray-7">
           <ShieldIcon class="size-4" />
@@ -606,6 +626,10 @@ const emit = defineEmits([
 
 const router = useRouter()
 const { $dialog } = globalStore()
+
+function openMeeting(link) {
+  window.open(link, '_blank', 'noopener')
+}
 const { user } = sessionStore()
 
 const show = defineModel({ type: Boolean })
